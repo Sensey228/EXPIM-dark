@@ -58,7 +58,7 @@ function render(){
  $('.card:last-child small').textContent='На '+end
  for(const k of ['market','sales','name']){
   const body=$('#'+k+' tbody')
-  body.innerHTML=group(sales,k).map(([label,list])=>'<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ '+safe(label)+'</button></td>'+cells(sum(list))+'</tr><tr hidden><td colspan="7">'+list.map(detail).join('')+'</td></tr>').join('')+'<tr class="total"><td>Всего</td>'+cells(t)+'</tr>'
+  body.innerHTML=group(sales,k).map(([label,list])=>'<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ '+safe(label)+'</button></td>'+cells(sum(list))+'</tr><tr hidden><td colspan="7">'+list.map(detail).join('')+'</td></tr>').join('')+'<tr class="total"><td>Всего за период</td>'+cells(t)+'</tr>'
  }
  for(const k of ['stock','purchases']){
   const table=$('#'+k+' table')
@@ -74,11 +74,11 @@ function render(){
  box.querySelectorAll('.row').forEach(el=>el.remove())
  for(const [m,list] of group(sales,'market')){
   const r=sum(list)
-  box.insertAdjacentHTML('beforeend','<div class="row"><div class="flex"><b>'+safe(m)+'</b><small>Прибыль '+money(r.profit)+'</small><b>'+money(r.revenue)+'</b></div><div class="track">'+[r.cost,r.expense,Math.max(0,r.profit)].map(n=>'<div style="width:'+100*n/Math.max(t.revenue,t.cost+t.expense)+'%"></div>').join('')+'</div></div>')
+  box.insertAdjacentHTML('beforeend','<div class="row"><div class="flex"><b>'+safe(m)+'</b><small class="'+(r.profit<0?'bad':'')+'">Прибыль '+money(r.profit)+'</small><b>'+money(r.revenue)+'</b></div><div class="track">'+[r.cost,r.expense,Math.max(0,r.profit)].map(n=>'<div style="width:'+100*n/Math.max(t.revenue,t.cost+t.expense)+'%"></div>').join('')+'</div></div>')
  }
  if(!sales.length)box.insertAdjacentHTML('beforeend','<div class="row">Нет продаж за период</div>')
  $('.donut b').textContent=money(t.expense)
- $('.donut').style.cssText=t.expense?'--a:'+100*t.fee/t.expense+'%;--b:'+100*(t.fee+t.shipping)/t.expense+'%':'background:#eceff5'
+ $('.donut').style.cssText=t.expense?'--a:'+100*t.fee/t.expense+'%;--b:'+100*(t.fee+t.shipping)/t.expense+'%':'background:#343d30'
  document.querySelectorAll('.costs b').forEach((el,i)=>el.textContent=money([t.fee,t.shipping,t.ads][i]))
  const day=86400000,a=Date.parse(start),days=(Date.parse(end)-a)/day+1,step=Math.ceil(days/14),points=[]
  const iso=i=>new Date(a+i*day).toISOString().slice(0,10)
@@ -86,7 +86,7 @@ function render(){
  for(const r of sales){const p=points[Math.floor((Date.parse(r.day)-a)/day/step)];p.revenue+=r.revenue;p.profit+=r.profit}
  $('#series').textContent=JSON.stringify(points)
  $('#chart').replaceChildren();$('#chart').hidden=false
- draw();updateSearch()
+ draw();updateSearch();requestAnimationFrame(updateChartHint)
 }
 function full(){
  const dates=rows.map(r=>r.day).sort()

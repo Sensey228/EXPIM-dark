@@ -8,3 +8,21 @@ dialog{color:var(--text);background:#20251f;border:1px solid #4e5a42;border-radi
 @media(max-width:600px){.wrap{padding:0 16px}.top-header .wrap{min-height:108px;flex-wrap:wrap;gap:8px;padding-top:18px}.brand{font-size:22px}.main-nav{order:2;width:100%;gap:25px;height:43px}.main-nav button{font-size:11px}.title{margin:25px 0 23px;gap:20px}h1{font-size:29px}.eyebrow{font-size:8px;letter-spacing:1.3px}.page-intro{font-size:11px}.page-controls{gap:13px}.page-controls>.primary{width:100%;font-size:13px}.period{width:100%;gap:6px}.period input{width:calc(50% - 14px);font-size:12px}.period button{flex:1}.period a{text-align:center;flex:1;font-size:12px}.card:first-child{padding:24px;min-height:235px}.card:first-child strong{font-size:58px}.card{min-height:121px;padding:17px;gap:12px}.card strong{font-size:28px}.card>span{font-size:11px}.card small{font-size:10px}.trend{padding:20px 15px}.trend>.flex{gap:12px}.legend{gap:14px;font-size:10px}#chart aside{min-width:59px;font-size:9px}#chart button{min-width:32px}#chart i{width:24%}#chart button div,#chart aside{height:165px}#chart small{font-size:9px}#readout{font-size:10px}.graphs{grid-template-columns:1fr;margin:14px 0}.graphs section{padding:22px 20px}.row .flex{flex-wrap:nowrap}.split{justify-content:flex-start;gap:25px}.costs{font-size:11px}.donut b{width:96px;height:96px;font-size:21px}.records-heading{padding:20px 16px;gap:17px}.records-actions{width:100%;gap:8px}.search-label{flex:1;min-width:0}.records-actions input{width:100%;font-size:11px}.records-actions button{font-size:11px;padding:11px 10px}#records nav{gap:20px;padding:0 16px}#records nav button{font-size:11px}table,tbody{display:block}thead,table tr:has(th){display:none}tr.mobileRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:18px 16px;border-top:1px solid var(--line)}.mobileRow td{display:block;border:0;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:12px}.mobileRow td:first-child{grid-column:1/-1;font-size:13px}.mobileRow td:not(:first-child):before{content:attr(data-label);display:block;color:var(--muted);font-size:10px;font-weight:400;margin-bottom:5px}.deal{font-size:11px;padding:13px 14px}.panel footer{padding:13px 16px;font-size:10px}.app-footer{font-size:9px;padding-bottom:24px}.grid{gap:15px}.grid label{font-size:11px}dialog{padding:22px}dialog h2{font-size:19px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}fieldset:not([hidden]){grid-template-columns:1fr}.form-note{font-size:10px}#notice{right:16px;bottom:16px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Responsive audit: all report tabs remain reachable, compact chart, touch inputs. */
+.chart-scroll-hint{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.6}
+.row small.bad{color:#ffb5a1}
+@media(max-width:600px){
+ #records nav{flex-wrap:wrap;gap:0 18px;padding:4px 16px}
+ #records nav button{min-height:44px;padding:12px 2px}
+ #chart button{min-width:26px}
+ .main-nav button{min-height:44px}
+ .period button,.period a,.records-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ dialog input,dialog select,.records-actions input,.period input{font-size:16px}
+ .period input{padding:9px 7px;font-size:16px}
+ .records-actions input{width:100%;min-height:44px}
+ .records-actions{flex-wrap:wrap}
+ .search-label{min-width:135px}
+ .split{gap:22px}
+}
+

@@ -61,3 +61,5 @@ document.querySelectorAll('table').forEach(table=>{
 
 })()
 
+
+requestAnimationFrame(updateChartHint);

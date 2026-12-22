@@ -73,3 +73,10 @@ document.getElementById('export').onclick=()=>{
 };
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 showTab('name');
+
+function updateChartHint(){
+ const chart=document.getElementById('chart'),hint=document.getElementById('chart-scroll-hint');
+ if(chart&&hint)hint.hidden=chart.hidden||chart.scrollWidth<=chart.clientWidth+1;
+}
+window.addEventListener('resize',updateChartHint);
+requestAnimationFrame(updateChartHint);

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EXPIM · Аналитика продаж</title>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=20261222-2">
 {% macro margin(r) %}{{ ('%.2f'|format(100*r.profit/r.revenue)).replace('.',',') ~ ' %' if r.revenue else '—' }}{% endmacro %}
 {% macro details(r) %}
 <div class="deal"><b>{{r.day}} · {{r.name}} · {{r.market}} · №{{r.id}}</b>
@@ -22,11 +22,11 @@
 {% endfor %}</div>
 <section class="trend">
 <div class="flex"><h2>Динамика продаж</h2><div class="legend"><span>Выручка</span><span>Прибыль</span></div></div>
-<div id="chart" role="group" aria-label="Выручка и прибыль за период"></div>
-<div id="readout" aria-live="polite"></div>
+<div id="chart" aria-describedby="chart-scroll-hint" role="group" aria-label="Выручка и прибыль за период"></div>
+<p id="chart-scroll-hint" class="chart-scroll-hint" hidden>↔ Проведите по графику в сторону, чтобы увидеть все даты.</p><div id="readout" aria-live="polite"></div>
 </section>
 <script type="application/json" id="series">{{trend|tojson}}</script>
-<script defer src="/static/trend.js"></script>
+<script defer src="/static/trend.js?v=20261222-2"></script>
 </div><div class="graphs">
 <section><h2>Выручка по площадкам</h2>
 <div class="legend"><span>Себестоимость</span><span>Расходы</span><span>Прибыль</span></div>
@@ -37,7 +37,7 @@
 {% else %}<p>За этот период продаж нет</p>{% endfor %}
 </section>
 <section><h2>Структура расходов</h2>
-<div class="split"><div class="donut" style="--a:{{100*t.fee/(t.expense or 1)}}%;--b:{{100*(t.fee+t.shipping)/(t.expense or 1)}}%;{% if not t.expense %}background:#eceff5{% endif %}"><b>{{t.expense|rub}}</b></div>
+<div class="split"><div class="donut" style="--a:{{100*t.fee/(t.expense or 1)}}%;--b:{{100*(t.fee+t.shipping)/(t.expense or 1)}}%;{% if not t.expense %}background:#343d30{% endif %}"><b>{{t.expense|rub}}</b></div>
 <div class="legend costs">{% for k,v in [('Комиссия',t.fee),('Логистика',t.shipping),('Реклама',t.ads)] %}<span>{{k}} <b>{{v|rub}}</b></span>{% endfor %}</div></div>
 </section></div>
 <section id="records"><div class="records-heading"><div><div class="eyebrow">От общего — к деталям</div><h2>Журнал и отчёты</h2></div><div class="records-actions"><label class="search-label"><span class="sr-only">Поиск в выбранном отчёте</span><input id="record-search" type="search" placeholder="Поиск по отчёту…" autocomplete="off"></label><button type="button" id="export">↓ Выгрузить CSV</button></div></div><p id="search-empty" role="status" hidden>По вашему запросу ничего не найдено.</p><nav>{% for key,label in [('name','Товары'),('market','Площадки'),('sales','Продажи'),('purchases','Поступления'),('stock','Остатки')] %}<button data-key="{{key}}" onclick="showTab(this.dataset.key)">{{label}}</button>{% endfor %}</nav>
@@ -49,7 +49,7 @@
 <tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ {{title}}</button></td><td>{{r.qty}} шт.</td><td>{{r.revenue|rub}}</td><td>{{r.cost|rub}}</td><td>{{r.expense|rub}}</td><td class="{{'bad' if r.profit<0 else 'good'}}">{{r.profit|rub}}</td><td>{{margin(r)}}</td></tr>
 <tr hidden><td colspan="7">{% for item in items %}{{details(item)}}{% endfor %}</td></tr>
 {% else %}<tr><td colspan="7">Нет продаж за период</td></tr>{% endfor %}
-<tr class="total"><td>Всего</td><td>{{t.qty}} шт.</td>{% for n in (t.revenue,t.cost,t.expense,t.profit) %}<td>{{n|rub}}</td>{% endfor %}<td>{{margin(t)}}</td></tr></tbody></table></div>
+<tr class="total"><td>Всего за период</td><td>{{t.qty}} шт.</td>{% for n in (t.revenue,t.cost,t.expense,t.profit) %}<td>{{n|rub}}</td>{% endfor %}<td>{{margin(t)}}</td></tr></tbody></table></div>
 <footer>Нажмите на строку, чтобы увидеть операции и расчёт прибыли. Маржинальность = прибыль / выручка × 100 %.</footer></div>
 {% endfor %}
 {% for key,items in [('purchases',purchases),('stock',stock)] %}
@@ -77,7 +77,7 @@
 {% for name,label in [('fee','Комиссия'),('shipping','Логистика'),('ads','Реклама')] %}<label>{{label}}<input name="{{name}}" type="number" min="0" step="0.01" value="0"></label>{% endfor %}</fieldset>
 <p id="warning" role="alert" class="bad"></p>
 <button class="primary">Сохранить и пересчитать</button><p class="form-note">Расходы указываются на всю продажу. Прибыль и остатки пересчитаются автоматически.</p></form></dialog>
-<script src="/static/ui.js"></script><script>document.getElementById('new').onsubmit=async function(e){
+<script src="/static/ui.js?v=20261222-2"></script><script>document.getElementById('new').onsubmit=async function(e){
  e.preventDefault()
  const send=this.querySelector('.primary'),warning=this.querySelector('#warning')
  send.disabled=true
