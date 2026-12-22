@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>EXPIM · Аналитика продаж</title>
+<link rel="stylesheet" href="style.css">
+
+
+<body>
+<header class="top-header"><div class="wrap flex"><a class="brand" href="#overview" aria-label="EXPIM — обзор"><svg width="25" height="25" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M0 3h29l-5 6H0zm0 9h22l-5 6H0zm0 9h15l-5 6H0z"/></svg>EXPIM<span>.</span></a><nav class="main-nav" aria-label="Основная навигация"><button type="button" data-section="overview" aria-current="page">Обзор</button><button type="button" data-section="sales">Операции</button><button type="button" data-section="stock">Товары и остатки</button></nav><span class="project-badge">Аналитика маркетплейсов</span></div></header>
+<main class="wrap" id="overview"><div class="flex" style="margin-top:14px;flex-wrap:wrap"><small>Демо · Изменения доступны только в этой вкладке</small><button id="reset" style="margin-left:auto">К исходным данным</button></div>
+<div class="flex title"><div class="heading"><div class="eyebrow">Понимай цифры. Управляй результатом.</div><h1>В фокусе — прибыль.</h1><p class="page-intro">Финансовая картина вашего магазина за выбранный период.</p></div>
+<div class="page-controls"><form class="flex period"><input aria-label="С даты" type="date" name="start" required value="2026-12-01">—<input aria-label="По дату" type="date" name="end" required value="2026-12-07"><button>Применить</button><a href="./">Весь период</a></form><button type="button" class="primary" onclick="openForm()">＋ Новая операция</button></div></div>
+
+<div class="dashboard"><div class="cards">
+
+<button class="card " onclick="showTab('sales',true)"><span>Чистая прибыль <i>↘</i></span><strong>1 610 ₽</strong><small>Маржинальность 23,33 %</small></button>
+
+<button class="card " onclick="showTab('sales',true)"><span>Выручка <i>↘</i></span><strong>6 900 ₽</strong><small>Продано 5 шт.</small></button>
+
+<button class="card " onclick="showTab('sales',true)"><span>Себестоимость <i>↘</i></span><strong>4 000 ₽</strong><small>Метод FIFO</small></button>
+
+<button class="card " onclick="showTab('market',true)"><span>Расходы <i>↘</i></span><strong>1 290 ₽</strong><small>За период</small></button>
+
+<button class="card " onclick="showTab('stock',true)"><span>Остатки <i>↘</i></span><strong>2 800 ₽</strong><small>На 2026-12-07</small></button>
+</div>
+<section class="trend">
+<div class="flex"><h2>Динамика продаж</h2><div class="legend"><span>Выручка</span><span>Прибыль</span></div></div>
+<div id="chart" role="group" aria-label="Выручка и прибыль за период"></div>
+<div id="readout" aria-live="polite"></div>
+</section>
+<script type="application/json" id="series">[{"end": "2026-12-01", "profit": 0, "revenue": 0, "start": "2026-12-01"}, {"end": "2026-12-02", "profit": 0, "revenue": 0, "start": "2026-12-02"}, {"end": "2026-12-03", "profit": 0, "revenue": 0, "start": "2026-12-03"}, {"end": "2026-12-04", "profit": 0, "revenue": 0, "start": "2026-12-04"}, {"end": "2026-12-05", "profit": 65000, "revenue": 300000, "start": "2026-12-05"}, {"end": "2026-12-06", "profit": 20000, "revenue": 150000, "start": "2026-12-06"}, {"end": "2026-12-07", "profit": 76000, "revenue": 240000, "start": "2026-12-07"}]</script>
+
+</div><div class="graphs">
+<section><h2>Выручка по площадкам</h2>
+<div class="legend"><span>Себестоимость</span><span>Расходы</span><span>Прибыль</span></div>
+
+<div class="row"><div class="flex"><b>Ozon</b><small class="">Прибыль 1 410 ₽</small><b>5 400 ₽</b></div>
+<div class="track"><div style="width:43.47826086956522%" title="3 000 ₽"></div><div style="width:14.347826086956522%" title="990 ₽"></div><div style="width:20.434782608695652%" title="1 410 ₽"></div></div>
+</div>
+
+<div class="row"><div class="flex"><b>WB</b><small class="">Прибыль 200 ₽</small><b>1 500 ₽</b></div>
+<div class="track"><div style="width:14.492753623188406%" title="1 000 ₽"></div><div style="width:4.3478260869565215%" title="300 ₽"></div><div style="width:2.898550724637681%" title="200 ₽"></div></div>
+</div>
+
+</section>
+<section><h2>Структура расходов</h2>
+<div class="split"><div class="donut" style="--a:53.48837209302326%;--b:74.4186046511628%;"><b>1 290 ₽</b></div>
+<div class="legend costs"><span>Комиссия <b>690 ₽</b></span><span>Логистика <b>270 ₽</b></span><span>Реклама <b>330 ₽</b></span></div></div>
+</section></div>
+<section id="records"><div class="records-heading"><div><div class="eyebrow">От общего — к деталям</div><h2>Журнал и отчёты</h2></div><div class="records-actions"><label class="search-label"><span class="sr-only">Поиск в выбранном отчёте</span><input id="record-search" type="search" placeholder="Поиск по отчёту…" autocomplete="off"></label><button type="button" id="export">↓ Выгрузить CSV</button></div></div><p id="search-empty" role="status" hidden>По вашему запросу ничего не найдено.</p><nav><button data-key="name" onclick="showTab(this.dataset.key)">Товары</button><button data-key="market" onclick="showTab(this.dataset.key)">Площадки</button><button data-key="sales" onclick="showTab(this.dataset.key)">Продажи</button><button data-key="purchases" onclick="showTab(this.dataset.key)">Поступления</button><button data-key="stock" onclick="showTab(this.dataset.key)">Остатки</button></nav>
+
+<div class="panel" id="name" hidden><div class="scroll"><table>
+<thead><tr><th>Товар</th><th>Продано</th><th>Выручка</th><th>FIFO</th><th>Расходы</th><th>Прибыль</th><th>Маржинальность</th></tr></thead>
+<tbody>
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ Товар А</button></td><td>3 шт.</td><td>4 500 ₽</td><td>2 800 ₽</td><td>850 ₽</td><td class="good">850 ₽</td><td>18,89 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-05 · Товар А · Ozon · №4</b>
+<p>Выручка 2 × 1 500 ₽ = 3 000 ₽</p>
+<p>FIFO 1 × 800 ₽ (партия №1, 2026-12-01) + 1 × 1 000 ₽ (партия №2, 2026-12-03) = 1 800 ₽</p>
+<p>Комиссия 300 ₽ · Логистика 100 ₽ · Реклама 150 ₽</p>
+<strong>Прибыль 3 000 ₽ − 1 800 ₽ − 550 ₽ = 650 ₽</strong></div>
+
+<div class="deal"><b>2026-12-06 · Товар А · WB · №5</b>
+<p>Выручка 1 × 1 500 ₽ = 1 500 ₽</p>
+<p>FIFO 1 × 1 000 ₽ (партия №2, 2026-12-03) = 1 000 ₽</p>
+<p>Комиссия 150 ₽ · Логистика 50 ₽ · Реклама 100 ₽</p>
+<strong>Прибыль 1 500 ₽ − 1 000 ₽ − 300 ₽ = 200 ₽</strong></div>
+</td></tr>
+
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ Товар Б</button></td><td>2 шт.</td><td>2 400 ₽</td><td>1 200 ₽</td><td>440 ₽</td><td class="good">760 ₽</td><td>31,67 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-07 · Товар Б · Ozon · №6</b>
+<p>Выручка 2 × 1 200 ₽ = 2 400 ₽</p>
+<p>FIFO 2 × 600 ₽ (партия №3, 2026-12-04) = 1 200 ₽</p>
+<p>Комиссия 240 ₽ · Логистика 120 ₽ · Реклама 80 ₽</p>
+<strong>Прибыль 2 400 ₽ − 1 200 ₽ − 440 ₽ = 760 ₽</strong></div>
+</td></tr>
+
+<tr class="total"><td>Всего</td><td>5 шт.</td><td>6 900 ₽</td><td>4 000 ₽</td><td>1 290 ₽</td><td>1 610 ₽</td><td>23,33 %</td></tr></tbody></table></div>
+<footer>Нажмите на строку, чтобы увидеть операции и расчёт прибыли. Маржинальность = прибыль / выручка × 100 %.</footer></div>
+
+<div class="panel" id="market" hidden><div class="scroll"><table>
+<thead><tr><th>Площадка</th><th>Продано</th><th>Выручка</th><th>FIFO</th><th>Расходы</th><th>Прибыль</th><th>Маржинальность</th></tr></thead>
+<tbody>
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ Ozon</button></td><td>4 шт.</td><td>5 400 ₽</td><td>3 000 ₽</td><td>990 ₽</td><td class="good">1 410 ₽</td><td>26,11 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-05 · Товар А · Ozon · №4</b>
+<p>Выручка 2 × 1 500 ₽ = 3 000 ₽</p>
+<p>FIFO 1 × 800 ₽ (партия №1, 2026-12-01) + 1 × 1 000 ₽ (партия №2, 2026-12-03) = 1 800 ₽</p>
+<p>Комиссия 300 ₽ · Логистика 100 ₽ · Реклама 150 ₽</p>
+<strong>Прибыль 3 000 ₽ − 1 800 ₽ − 550 ₽ = 650 ₽</strong></div>
+
+<div class="deal"><b>2026-12-07 · Товар Б · Ozon · №6</b>
+<p>Выручка 2 × 1 200 ₽ = 2 400 ₽</p>
+<p>FIFO 2 × 600 ₽ (партия №3, 2026-12-04) = 1 200 ₽</p>
+<p>Комиссия 240 ₽ · Логистика 120 ₽ · Реклама 80 ₽</p>
+<strong>Прибыль 2 400 ₽ − 1 200 ₽ − 440 ₽ = 760 ₽</strong></div>
+</td></tr>
+
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ WB</button></td><td>1 шт.</td><td>1 500 ₽</td><td>1 000 ₽</td><td>300 ₽</td><td class="good">200 ₽</td><td>13,33 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-06 · Товар А · WB · №5</b>
+<p>Выручка 1 × 1 500 ₽ = 1 500 ₽</p>
+<p>FIFO 1 × 1 000 ₽ (партия №2, 2026-12-03) = 1 000 ₽</p>
+<p>Комиссия 150 ₽ · Логистика 50 ₽ · Реклама 100 ₽</p>
+<strong>Прибыль 1 500 ₽ − 1 000 ₽ − 300 ₽ = 200 ₽</strong></div>
+</td></tr>
+
+<tr class="total"><td>Всего</td><td>5 шт.</td><td>6 900 ₽</td><td>4 000 ₽</td><td>1 290 ₽</td><td>1 610 ₽</td><td>23,33 %</td></tr></tbody></table></div>
+<footer>Нажмите на строку, чтобы увидеть операции и расчёт прибыли. Маржинальность = прибыль / выручка × 100 %.</footer></div>
+
+<div class="panel" id="sales" hidden><div class="scroll"><table>
+<thead><tr><th>Продажа</th><th>Продано</th><th>Выручка</th><th>FIFO</th><th>Расходы</th><th>Прибыль</th><th>Маржинальность</th></tr></thead>
+<tbody>
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ 2026-12-05 · Товар А · Ozon</button></td><td>2 шт.</td><td>3 000 ₽</td><td>1 800 ₽</td><td>550 ₽</td><td class="good">650 ₽</td><td>21,67 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-05 · Товар А · Ozon · №4</b>
+<p>Выручка 2 × 1 500 ₽ = 3 000 ₽</p>
+<p>FIFO 1 × 800 ₽ (партия №1, 2026-12-01) + 1 × 1 000 ₽ (партия №2, 2026-12-03) = 1 800 ₽</p>
+<p>Комиссия 300 ₽ · Логистика 100 ₽ · Реклама 150 ₽</p>
+<strong>Прибыль 3 000 ₽ − 1 800 ₽ − 550 ₽ = 650 ₽</strong></div>
+</td></tr>
+
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ 2026-12-06 · Товар А · WB</button></td><td>1 шт.</td><td>1 500 ₽</td><td>1 000 ₽</td><td>300 ₽</td><td class="good">200 ₽</td><td>13,33 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-06 · Товар А · WB · №5</b>
+<p>Выручка 1 × 1 500 ₽ = 1 500 ₽</p>
+<p>FIFO 1 × 1 000 ₽ (партия №2, 2026-12-03) = 1 000 ₽</p>
+<p>Комиссия 150 ₽ · Логистика 50 ₽ · Реклама 100 ₽</p>
+<strong>Прибыль 1 500 ₽ − 1 000 ₽ − 300 ₽ = 200 ₽</strong></div>
+</td></tr>
+
+
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ 2026-12-07 · Товар Б · Ozon</button></td><td>2 шт.</td><td>2 400 ₽</td><td>1 200 ₽</td><td>440 ₽</td><td class="good">760 ₽</td><td>31,67 %</td></tr>
+<tr hidden><td colspan="7">
+<div class="deal"><b>2026-12-07 · Товар Б · Ozon · №6</b>
+<p>Выручка 2 × 1 200 ₽ = 2 400 ₽</p>
+<p>FIFO 2 × 600 ₽ (партия №3, 2026-12-04) = 1 200 ₽</p>
+<p>Комиссия 240 ₽ · Логистика 120 ₽ · Реклама 80 ₽</p>
+<strong>Прибыль 2 400 ₽ − 1 200 ₽ − 440 ₽ = 760 ₽</strong></div>
+</td></tr>
+
+<tr class="total"><td>Всего</td><td>5 шт.</td><td>6 900 ₽</td><td>4 000 ₽</td><td>1 290 ₽</td><td>1 610 ₽</td><td>23,33 %</td></tr></tbody></table></div>
+<footer>Нажмите на строку, чтобы увидеть операции и расчёт прибыли. Маржинальность = прибыль / выручка × 100 %.</footer></div>
+
+
+<div class="panel" hidden id="purchases"><div class="scroll"><table>
+<tr><th>Партия</th><th>Дата</th><th>Товар</th><th>Поступило</th><th>Цена</th><th>Стоимость</th></tr>
+<tr><td>№1</td><td>2026-12-01</td><td>Товар А</td><td>1 шт.</td><td>800 ₽</td><td>800 ₽</td></tr>
+<tr><td>№2</td><td>2026-12-03</td><td>Товар А</td><td>3 шт.</td><td>1 000 ₽</td><td>3 000 ₽</td></tr>
+<tr><td>№3</td><td>2026-12-04</td><td>Товар Б</td><td>5 шт.</td><td>600 ₽</td><td>3 000 ₽</td></tr>
+</table></div>
+</div>
+
+<div class="panel" hidden id="stock"><div class="scroll"><table>
+<tr><th>Партия</th><th>Дата</th><th>Товар</th><th>Осталось</th><th>Цена</th><th>Стоимость</th></tr>
+<tr><td>№2</td><td>2026-12-03</td><td>Товар А</td><td>1 шт.</td><td>1 000 ₽</td><td>1 000 ₽</td></tr>
+<tr><td>№3</td><td>2026-12-04</td><td>Товар Б</td><td>3 шт.</td><td>600 ₽</td><td>1 800 ₽</td></tr>
+</table></div>
+<footer>Все нераспроданные партии на конец 2026-12-07 · 2 800 ₽</footer></div>
+
+</section>
+<footer class="app-footer"><b>EXPIM / АНАЛИТИКА ПРОДАЖ</b><span>Себестоимость по FIFO · Все суммы в рублях</span></footer><div id="notice" role="status" aria-live="polite" hidden></div></main>
+<dialog id="modal" aria-labelledby="operation-title"><form method="post" action="/" id="new"><div class="flex"><h2 id="operation-title">Новая операция</h2><button type="button" onclick="modal.close()" aria-label="Закрыть">✕</button></div>
+<div class="grid">
+<label>Тип операции<select name="market" onchange="mode(this)"><option value="">Поступление</option><option value="Ozon">Продажа · Ozon</option><option value="WB">Продажа · WB</option></select></label>
+<label>Дата<input type="date" name="day" value="2026-12-07" required></label>
+<div class="wide">
+<label id="existing">Товар<select name="name" required><option value="">Выбрать товар</option><option>Товар А</option><option>Товар Б</option></select></label>
+<label id="creating" hidden>Название нового товара<input disabled name="new_name" required maxlength="60"></label>
+<button type="button" id="switchProduct">＋ Создать товар</button>
+</div>
+<label>Количество<input type="number" min="1" max="999999" name="qty" required value="1"></label>
+<label>Цена за штуку, ₽<input type="number" step="0.01" min="0.01" max="9999999.99" name="price" required></label>
+</div>
+<fieldset id="extras" hidden disabled><legend>Расходы на всю продажу, ₽</legend>
+<label>Комиссия<input name="fee" type="number" min="0" step="0.01" value="0"></label><label>Логистика<input name="shipping" type="number" min="0" step="0.01" value="0"></label><label>Реклама<input name="ads" type="number" min="0" step="0.01" value="0"></label></fieldset>
+<p id="warning" role="alert" class="bad"></p>
+<button class="primary">Сохранить и пересчитать</button><p class="form-note">Расходы указываются на всю продажу. Прибыль и остатки пересчитаются автоматически.</p></form></dialog>
+<script src="ui.js"></script><script src="trend.js"></script><script src="seed.js"></script><script src="demo.js"></script></body></html>
+
+

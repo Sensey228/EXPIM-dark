@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXPIM · Аналитика продаж</title>
+<link rel="stylesheet" href="/static/style.css">
+{% macro margin(r) %}{{ ('%.2f'|format(100*r.profit/r.revenue)).replace('.',',') ~ ' %' if r.revenue else '—' }}{% endmacro %}
+{% macro details(r) %}
+<div class="deal"><b>{{r.day}} · {{r.name}} · {{r.market}} · №{{r.id}}</b>
+<p>Выручка {{r.qty}} × {{r.price|rub}} = {{r.revenue|rub}}</p>
+<p>FIFO {% for b,n in parts[r.id] %}{{' + ' if not loop.first}}{{n}} × {{b.price|rub}} (партия №{{b.id}}, {{b.day}}){% endfor %} = {{r.cost|rub}}</p>
+<p>Комиссия {{r.fee|rub}} · Логистика {{r.shipping|rub}} · Реклама {{r.ads|rub}}</p>
+<strong>Прибыль {{r.revenue|rub}} − {{r.cost|rub}} − {{r.expense|rub}} = {{r.profit|rub}}</strong></div>
+{% endmacro %}
+<body>
+<header class="top-header"><div class="wrap flex"><a class="brand" href="#overview" aria-label="EXPIM — обзор"><svg width="25" height="25" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M0 3h29l-5 6H0zm0 9h22l-5 6H0zm0 9h15l-5 6H0z"/></svg>EXPIM<span>.</span></a><nav class="main-nav" aria-label="Основная навигация"><button type="button" data-section="overview" aria-current="page">Обзор</button><button type="button" data-section="sales">Операции</button><button type="button" data-section="stock">Товары и остатки</button></nav><span class="project-badge">Аналитика маркетплейсов</span></div></header>
+<main class="wrap" id="overview">
+<div class="flex title"><div class="heading"><div class="eyebrow">Понимай цифры. Управляй результатом.</div><h1>В фокусе — прибыль.</h1><p class="page-intro">Финансовая картина вашего магазина за выбранный период.</p></div>
+<div class="page-controls"><form class="flex period"><input aria-label="С даты" type="date" name="start" required value="{{start}}">—<input aria-label="По дату" type="date" name="end" required value="{{end}}"><button>Применить</button><a href="./">Весь период</a></form><button type="button" class="primary" onclick="openForm()">＋ Новая операция</button></div></div>
+{% if error %}<p class="error" role="alert">{{error}}</p>{% elif request.args.get('saved') %}<p role="status">Операция добавлена. Показан весь период.</p>{% endif %}
+<div class="dashboard"><div class="cards">
+{% for label,value,hint,target in [('Чистая прибыль',t.profit, 'Маржинальность ' ~ margin(t),'sales'),('Выручка',t.revenue,'Продано ' ~ t.qty ~ ' шт.','sales'),('Себестоимость',t.cost,'Метод FIFO','sales'),('Расходы',t.expense,'За период','market'),('Остатки',balance,'На ' ~ end,'stock')] %}
+<button class="card {{'loss' if loop.first and value<0}}" onclick="showTab('{{target}}',true)"><span>{{label}} <i>↘</i></span><strong>{{value|rub}}</strong><small>{{hint}}</small></button>
+{% endfor %}</div>
+<section class="trend">
+<div class="flex"><h2>Динамика продаж</h2><div class="legend"><span>Выручка</span><span>Прибыль</span></div></div>
+<div id="chart" role="group" aria-label="Выручка и прибыль за период"></div>
+<div id="readout" aria-live="polite"></div>
+</section>
+<script type="application/json" id="series">{{trend|tojson}}</script>
+<script defer src="/static/trend.js"></script>
+</div><div class="graphs">
+<section><h2>Выручка по площадкам</h2>
+<div class="legend"><span>Себестоимость</span><span>Расходы</span><span>Прибыль</span></div>
+{% for key,r,rows in groups.market %}
+<div class="row"><div class="flex"><b>{{key}}</b><small class="{{'bad' if r.profit<0}}">Прибыль {{r.profit|rub}}</small><b>{{r.revenue|rub}}</b></div>
+<div class="track">{% for n in (r.cost,r.expense,[0,r.profit]|max) %}<div style="width:{{100*n/[t.revenue,t.cost+t.expense,r.cost+r.expense]|max}}%" title="{{n|rub}}"></div>{% endfor %}</div>
+{% if r.profit<0 %}<small>Затраты выше выручки на {{(-r.profit)|rub}}</small>{% endif %}</div>
+{% else %}<p>За этот период продаж нет</p>{% endfor %}
+</section>
+<section><h2>Структура расходов</h2>
+<div class="split"><div class="donut" style="--a:{{100*t.fee/(t.expense or 1)}}%;--b:{{100*(t.fee+t.shipping)/(t.expense or 1)}}%;{% if not t.expense %}background:#eceff5{% endif %}"><b>{{t.expense|rub}}</b></div>
+<div class="legend costs">{% for k,v in [('Комиссия',t.fee),('Логистика',t.shipping),('Реклама',t.ads)] %}<span>{{k}} <b>{{v|rub}}</b></span>{% endfor %}</div></div>
+</section></div>
+<section id="records"><div class="records-heading"><div><div class="eyebrow">От общего — к деталям</div><h2>Журнал и отчёты</h2></div><div class="records-actions"><label class="search-label"><span class="sr-only">Поиск в выбранном отчёте</span><input id="record-search" type="search" placeholder="Поиск по отчёту…" autocomplete="off"></label><button type="button" id="export">↓ Выгрузить CSV</button></div></div><p id="search-empty" role="status" hidden>По вашему запросу ничего не найдено.</p><nav>{% for key,label in [('name','Товары'),('market','Площадки'),('sales','Продажи'),('purchases','Поступления'),('stock','Остатки')] %}<button data-key="{{key}}" onclick="showTab(this.dataset.key)">{{label}}</button>{% endfor %}</nav>
+{% for key,label in [('name','Товар'),('market','Площадка'),('sales','Продажа')] %}
+<div class="panel" id="{{key}}" hidden><div class="scroll"><table>
+<thead><tr>{% for h in [label,'Продано','Выручка','FIFO','Расходы','Прибыль','Маржинальность'] %}<th>{{h}}</th>{% endfor %}</tr></thead>
+<tbody>{% for entry in (sales if key=='sales' else groups[key]) %}
+{% if key=='sales' %}{% set r=entry %}{% set title=r.day ~ ' · ' ~ r.name ~ ' · ' ~ r.market %}{% set items=[r] %}{% else %}{% set title,r,items=entry %}{% endif %}
+<tr class="expand" onclick="toggle(this)"><td><button aria-expanded="false">＋ {{title}}</button></td><td>{{r.qty}} шт.</td><td>{{r.revenue|rub}}</td><td>{{r.cost|rub}}</td><td>{{r.expense|rub}}</td><td class="{{'bad' if r.profit<0 else 'good'}}">{{r.profit|rub}}</td><td>{{margin(r)}}</td></tr>
+<tr hidden><td colspan="7">{% for item in items %}{{details(item)}}{% endfor %}</td></tr>
+{% else %}<tr><td colspan="7">Нет продаж за период</td></tr>{% endfor %}
+<tr class="total"><td>Всего</td><td>{{t.qty}} шт.</td>{% for n in (t.revenue,t.cost,t.expense,t.profit) %}<td>{{n|rub}}</td>{% endfor %}<td>{{margin(t)}}</td></tr></tbody></table></div>
+<footer>Нажмите на строку, чтобы увидеть операции и расчёт прибыли. Маржинальность = прибыль / выручка × 100 %.</footer></div>
+{% endfor %}
+{% for key,items in [('purchases',purchases),('stock',stock)] %}
+<div class="panel" hidden id="{{key}}"><div class="scroll"><table>
+<tr><th>Партия</th><th>Дата</th><th>Товар</th><th>{{'Осталось' if key=='stock' else 'Поступило'}}</th><th>Цена</th><th>Стоимость</th></tr>
+{% for r in items %}{% set n=r.left if key=='stock' else r.qty %}<tr><td>№{{r.id}}</td><td>{{r.day}}</td><td>{{r.name}}</td><td>{{n}} шт.</td><td>{{r.price|rub}}</td><td>{{(r.price*n)|rub}}</td></tr>
+{% else %}<tr><td colspan="6">Нет партий</td></tr>{% endfor %}</table></div>
+{% if key=='stock' %}<footer>Все нераспроданные партии на конец {{end}} · {{balance|rub}}</footer>{% endif %}</div>
+{% endfor %}
+</section>
+<footer class="app-footer"><b>EXPIM / АНАЛИТИКА ПРОДАЖ</b><span>Себестоимость по FIFO · Все суммы в рублях</span></footer><div id="notice" role="status" aria-live="polite" hidden></div></main>
+<dialog id="modal" aria-labelledby="operation-title"><form method="post" action="/" id="new"><div class="flex"><h2 id="operation-title">Новая операция</h2><button type="button" onclick="modal.close()" aria-label="Закрыть">✕</button></div>
+<div class="grid">
+<label>Тип операции<select name="market" onchange="mode(this)"><option value="">Поступление</option><option value="Ozon">Продажа · Ozon</option><option value="WB">Продажа · WB</option></select></label>
+<label>Дата<input type="date" name="day" value="{{hi}}" required></label>
+<div class="wide">
+<label id="existing">Товар<select name="name" required><option value="">Выбрать товар</option>{% for n in names %}<option>{{n.name}}</option>{% endfor %}</select></label>
+<label id="creating" hidden>Название нового товара<input disabled name="new_name" required maxlength="60"></label>
+<button type="button" id="switchProduct">＋ Создать товар</button>
+</div>
+<label>Количество<input type="number" min="1" max="999999" name="qty" required value="1"></label>
+<label>Цена за штуку, ₽<input type="number" step="0.01" min="0.01" max="9999999.99" name="price" required></label>
+</div>
+<fieldset id="extras" hidden disabled><legend>Расходы на всю продажу, ₽</legend>
+{% for name,label in [('fee','Комиссия'),('shipping','Логистика'),('ads','Реклама')] %}<label>{{label}}<input name="{{name}}" type="number" min="0" step="0.01" value="0"></label>{% endfor %}</fieldset>
+<p id="warning" role="alert" class="bad"></p>
+<button class="primary">Сохранить и пересчитать</button><p class="form-note">Расходы указываются на всю продажу. Прибыль и остатки пересчитаются автоматически.</p></form></dialog>
+<script src="/static/ui.js"></script><script>document.getElementById('new').onsubmit=async function(e){
+ e.preventDefault()
+ const send=this.querySelector('.primary'),warning=this.querySelector('#warning')
+ send.disabled=true
+ try{
+ const data=new FormData(this)
+ if(!this.elements.new_name.disabled)data.set('create','1')
+ const post=()=>fetch('/',{method:'POST',body:data})
+ let response=await post()
+ if(response.status===409){
+   const {duplicate}=await response.json()
+   if(!confirm('Операция №'+duplicate+' с такими же данными уже есть. Добавить ещё одну?')){
+     warning.textContent='Повтор отменён. Данные не изменены.'
+     send.disabled=false
+     return
+   }
+   data.set('confirm_id',duplicate)
+   response=await post()
+ }
+ if(response.redirected && response.ok){location.assign(response.url);return}
+ const html=new DOMParser().parseFromString(await response.text(),'text/html')
+ warning.textContent=html.querySelector('.error')?.textContent||'Проверьте журнал операций перед повтором'
+ }catch{warning.textContent='Нет связи. Проверьте журнал перед повтором'}
+ send.disabled=false
+}
+</script></body></html>
+
+
